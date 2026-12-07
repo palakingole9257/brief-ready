@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BriefReady</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">BriefReady</div>
+    <nav class="nav">
+      <button class="on" data-view="analyse">New request</button>
+      <button data-view="overview">Overview</button>
+      <button data-view="review">Review</button>
+      <button data-view="questions">Questions <b id="navQ"></b></button>
+      <button data-view="suggestions">Suggestions</button>
+      <button data-view="brief">Brief</button>
+      <button data-view="checklist">Checklist</button>
+      <button data-view="compare">Compare</button>
+      <button data-view="assistant">Assistant</button>
+    </nav>
+    <div class="team">Team Avangard</div>
+  </aside>
+
+  <main>
+    <header class="head"><h1 id="pageTitle"></h1><p id="pageSub"></p></header>
+
+    <section class="view" id="view-analyse">
+      <div class="card">
+        <div class="chips" id="templates"><span class="hint">Try a sample:</span></div>
+        <textarea id="requestInput" placeholder="Paste the client's request here..." aria-label="Client request"></textarea>
+        <div class="row">
+          <label class="hint">Project type <select id="ptype"><option>Website</option><option>Mobile app</option><option>Software</option><option>Marketing</option><option>Other</option></select></label>
+          <span id="count" class="hint">0 / 8000</span>
+          <span id="error" role="alert"></span>
+          <button id="analyseBtn" class="btn">Analyse request</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-overview" hidden>
+      <div class="stats">
+        <div class="card riskcard" data-go="all" role="button" tabindex="0">
+          <div class="gwrap">
+            <svg viewBox="0 0 120 120" class="gauge"><circle class="g-bg" cx="60" cy="60" r="52"/><circle id="riskFill" class="g-fill" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 60 60)"/></svg>
+            <div class="gnum" id="riskNum">0</div>
+          </div>
+          <div><div class="hint">Misunderstanding risk</div><h2 id="riskLabel"></h2><div id="riskDelta" class="hint"></div></div>
+        </div>
+        <button class="card stat ok" data-go="confirmed"><b id="cOk">0</b>Confirmed</button>
+        <button class="card stat warn" data-go="unclear"><b id="cUn">0</b>Unclear</button>
+        <button class="card stat bad" data-go="missing"><b id="cMi">0</b>Missing</button>
+      </div>
+      <div id="warn"></div>
+      <div class="two">
+        <div class="card">
+          <h2>Status breakdown</h2>
+          <div class="stack"><i id="sOk" class="ok"></i><i id="sUn" class="warn"></i><i id="sMi" class="bad"></i></div>
+          <p id="appr" class="hint"></p>
+        </div>
+        <div class="card">
+          <h2>Ask the client first</h2>
+          <ol id="topQ"></ol>
+          <button class="link" data-view="questions">See all questions</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-review" hidden>
+      <div class="grid">
+        <aside class="card orig">
+          <h2>Original request</h2>
+          <p class="legend"><mark class="m-confirmed">Confirmed</mark> <mark class="m-unclear">Unclear</mark> Click a highlight to see why.</p>
+          <div id="original"></div>
+        </aside>
+        <div>
+          <div class="row" style="margin:0 0 14px"><label class="hint">Your name (for approvals) <input id="reviewer" placeholder="e.g. Satvi"></label><button class="link" id="resetAll">Reset all edits</button></div>
+          <div id="filters" class="chips"></div>
+          <div id="items"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-questions" hidden>
+      <div class="card">
+        <ol id="qList"></ol>
+        <button class="btn" id="copyQ">Copy questions for client</button>
+      </div>
+      <div class="card gap">
+        <h2>Draft message to the client</h2>
+        <div class="row" style="margin:0 0 12px">
+          <label class="hint">Message <select id="msgKind"><option value="ask">Ask questions</option><option value="confirm">Confirm the brief</option></select></label>
+          <label class="hint">Tone <select id="msgTone"><option value="friendly">Friendly</option><option value="formal">Formal</option></select></label>
+          <label class="hint">Reply by <input type="date" id="msgDate"></label>
+        </div>
+        <textarea id="msgText" aria-label="Message to client"></textarea>
+        <div class="row">
+          <button class="btn" id="copyMsg">Copy message</button>
+          <a class="btn ghost" id="mailMsg" target="_blank" rel="noopener">Open in email</a>
+          <a class="btn ghost" id="waMsg" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-brief" hidden>
+      <div class="card">
+        <div id="briefNote" class="note" hidden>You edited this brief. <button class="link" id="resetBrief">Reset to generated version</button></div>
+        <textarea id="briefText" aria-label="Project brief"></textarea>
+        <div class="row">
+          <button class="btn" id="copyBrief">Copy brief</button>
+          <button class="btn ghost" id="dlMd">Markdown</button>
+          <button class="btn ghost" id="dlDoc">Word</button>
+          <button class="btn ghost" id="dlPdf">PDF</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-checklist" hidden>
+      <div class="card"><ul id="checkList"></ul></div>
+      <div class="card gap">
+        <h2>Rough effort estimate</h2>
+        <p class="hint">Uses your own hours per item, not AI. Counts only confirmed deliverables and features.</p>
+        <div class="row" style="margin:12px 0">
+          <label class="hint">Hours per deliverable <input type="number" id="hD" value="16" min="1"></label>
+          <label class="hint">Hours per feature <input type="number" id="hF" value="8" min="1"></label>
+        </div>
+        <div id="estOut"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-compare" hidden>
+      <div class="card">
+        <textarea id="newText" placeholder="Paste the updated request..." aria-label="Updated request"></textarea>
+        <div class="row"><button class="btn" id="compareBtn">Show changes</button></div>
+        <div id="diffOut"></div>
+      </div>
+    </section>
+    <section class="view" id="view-suggestions" hidden>
+      <div class="card">
+        <p class="hint">Things clients often forget for this project type. Add any to your questions.</p>
+        <div id="sugList"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-assistant" hidden>
+      <div class="card">
+        <div id="chatLog"></div>
+        <div class="chips" id="chatChips"><button class="chip">What is unclear?</button><button class="chip">What is missing?</button><button class="chip">What should I ask first?</button><button class="chip">What is the deadline?</button></div>
+        <div class="row" style="margin-top:0"><input id="chatInput" placeholder="Ask about this brief..." aria-label="Ask the assistant"><button class="btn" id="chatSend">Send</button></div>
+        <p class="hint" id="chatMode"></p>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="printArea"></div>
+<div id="toast" role="status"></div>
+<script src="script.js"></script>
+</body>
+</html>
